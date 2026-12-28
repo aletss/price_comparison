@@ -99,230 +99,215 @@
         .result {
             font-size: 18px;
             font-weight: bold;
-            flex-grow: 1;
-            padding-left: 10px;
+            color: #333;
+            min-width: 100px;
+            text-align: center;
         }
 
-        .label-input {
-            padding: 12px;
-            font-size: 18px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            width: 160px;
-        }
-
-        .label-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .best-deal {
-            background-color: #d4edda !important;
-            border: 2px solid #28a745;
-        }
-
-        .best-deal .result {
-            color: #155724;
-        }
-
-        .worst-deal {
-            background-color: #f8d7da !important;
-            border: 2px solid #dc3545;
-        }
-
-        .worst-deal .result {
-            color: #721c24;
-        }
-
-        .button-container {
-            display: flex;
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        button {
-            flex: 1;
-            padding: 14px;
-            font-size: 16px;
-            font-weight: bold;
+        .btn {
+            padding: 10px 20px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.3s;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
         }
 
-        #add-btn {
-            background-color: #667eea;
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-plus {
+            background: #4CAF50;
             color: white;
         }
 
-        #add-btn:hover {
-            background-color: #556cd6;
+        .btn-plus:hover {
+            background: #45a049;
         }
 
-        #reset-btn {
-            background-color: #e0e0e0;
-            color: #333;
+        .btn-minus {
+            background: #f44336;
+            color: white;
         }
 
-        #reset-btn:hover {
-            background-color: #d0d0d0;
+        .btn-minus:hover {
+            background: #da190b;
         }
 
-        .delete-btn {
-            background: none;
-            border: none;
-            color: #ff6b6b;
-            font-size: 22px;
-            cursor: pointer;
-            padding: 5px 10px;
-            border-radius: 5px;
-            transition: background 0.2s;
-            flex: 0;
+        .btn-clean {
+            background: #f44336;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 18px;
         }
 
-        .delete-btn:hover {
-            background-color: rgba(255, 107, 107, 0.1);
+        .btn-clean:hover {
+            background: #da190b;
+        }
+
+        .highlight-best {
+            background: rgba(76, 175, 80, 0.2);
+            border: 3px solid #4CAF50;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
         }
 
         @media (max-width: 600px) {
             .fraction-block {
-                flex-direction: column;
-                align-items: stretch;
+                flex-wrap: wrap;
+                justify-content: center;
             }
-            .label-input, .input-wrapper, .fraction-input, .division-line {
-                width: 100% !important;
+            
+            .fraction-input {
+                width: 140px;
+                font-size: 18px;
             }
-            .delete-btn {
-                align-self: flex-end;
+
+            .input-wrapper {
+                width: 140px;
+            }
+
+            .dollar-sign {
+                font-size: 18px;
+                left: 12px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Price Comparison Calculator</h1>
-        <div id="calculator-container"></div>
-        <div class="button-container">
-            <button id="add-btn">Add Item</button>
-            <button id="reset-btn">Reset</button>
-        </div>
+        <h1>Price Comparison</h1>
+        <div id="fractionsContainer"></div>
+        <button class="btn btn-clean" onclick="cleanAll()">CLEAN</button>
     </div>
 
     <script>
-        let rowCount = 0;
+        let fractions = [];
+        let idCounter = 0;
 
-        function createFractionBlock(defaultLabel = '', defaultNumerator = '', defaultDenominator = '') {
-            rowCount++;
-            const blockId = `block-${rowCount}`;
-            
-            const block = document.createElement('div');
-            block.className = 'fraction-block';
-            block.id = blockId;
-
-            block.innerHTML = `
-                <input type="text" class="label-input" placeholder="Item name" value="${defaultLabel}">
-                <div class="division-container">
-                    <div class="input-wrapper">
-                        <span class="dollar-sign">$</span>
-                        <input type="number" step="any" min="0" class="fraction-input numerator" placeholder="Price" value="${defaultNumerator}">
-                    </div>
-                    <div class="division-line"></div>
-                    <input type="number" step="any" min="0" class="fraction-input denominator" placeholder="Qty / Unit" value="${defaultDenominator}">
-                </div>
-                <div class="result">Enter price & quantity</div>
-                <button class="delete-btn" title="Delete item">&times;</button>
-            `;
-
-            const inputs = block.querySelectorAll('input');
-            inputs.forEach(input => {
-                input.addEventListener('input', calculate);
-            });
-
-            const deleteBtn = block.querySelector('.delete-btn');
-            deleteBtn.addEventListener('click', () => {
-                block.remove();
-                calculate();
-            });
-
-            document.getElementById('calculator-container').appendChild(block);
+        function createFractionBlock() {
+            const id = idCounter++;
+            fractions.push({ id, numerator: 0, denominator: 1 });
+            renderFractions();
         }
 
-        function calculate() {
-            const blocks = document.querySelectorAll('.fraction-block');
-            const items = [];
-
-            blocks.forEach(block => {
-                const labelInput = block.querySelector('.label-input');
-                const numeratorInput = block.querySelector('.numerator');
-                const denominatorInput = block.querySelector('.denominator');
-                const resultDiv = block.querySelector('.result');
-
-                block.classList.remove('best-deal', 'worst-deal');
-
-                const price = parseFloat(numeratorInput.value);
-                const qty = parseFloat(denominatorInput.value);
-
-                if (!isNaN(price) && !isNaN(qty) && qty > 0) {
-                    const unitPrice = price / qty;
-                    items.push({
-                        block,
-                        unitPrice,
-                        resultDiv,
-                        hasValidValues: true
-                    });
-                } else {
-                    items.push({
-                        block,
-                        unitPrice: Infinity,
-                        resultDiv,
-                        hasValidValues: false
-                    });
-                    if (isNaN(price) && isNaN(qty)) {
-                        resultDiv.textContent = 'Enter price & quantity';
-                    } else if (isNaN(price)) {
-                        resultDiv.textContent = 'Enter a valid price';
-                    } else if (isNaN(qty) || qty <= 0) {
-                        resultDiv.textContent = 'Enter valid quantity (> 0)';
-                    }
-                }
-            });
-
-            const validItems = items.filter(item => item.hasValidValues);
-
-            validItems.forEach(item => {
-                item.resultDiv.textContent = `$${item.unitPrice.toFixed(4)} per unit`;
-            });
-
-            if (validItems.length >= 2) {
-                validItems.sort((a, b) => a.unitPrice - b.unitPrice);
-
-                const best = validItems[0];
-                const worst = validItems[validItems.length - 1];
-
-                best.block.classList.add('best-deal');
-                best.resultDiv.textContent += ' 🌟 (Best Deal)';
-
-                if (validItems.length > 2 && worst.unitPrice !== best.unitPrice) {
-                    worst.block.classList.add('worst-deal');
-                    worst.resultDiv.textContent += ' ❌ (Highest)';
-                }
+        function removeFractionBlock(id) {
+            if (fractions.length > 1) {
+                fractions = fractions.filter(f => f.id !== id);
+                renderFractions();
             }
         }
 
-        document.getElementById('add-btn').addEventListener('click', () => {
+        function updateFraction(id, field, value) {
+            const fraction = fractions.find(f => f.id === id);
+            if (fraction) {
+                fraction[field] = parseFloat(value) || 0;
+                if (field === 'denominator' && fraction.denominator === 0) {
+                    fraction.denominator = 1;
+                }
+                renderFractions();
+            }
+        }
+
+        function calculateResult(numerator, denominator) {
+            if (denominator === 0) return 0;
+            return numerator / denominator;
+        }
+
+        function renderFractions() {
+            const container = document.getElementById('fractionsContainer');
+            
+            // Calculate results and find the maximum
+            const results = fractions.map(f => ({
+                id: f.id,
+                value: calculateResult(f.numerator, f.denominator)
+            }));
+            
+            const maxResult = Math.max(...results.map(r => r.value));
+            
+            // Check if container is empty or needs full render
+            if (container.children.length !== fractions.length) {
+                container.innerHTML = fractions.map(f => {
+                    const result = calculateResult(f.numerator, f.denominator);
+                    const isBest = result === maxResult && maxResult !== 0;
+                    
+                    return `
+                        <div class="fraction-block ${isBest ? 'highlight-best' : ''}" data-id="${f.id}">
+                            <div class="division-container">
+                                <input 
+                                    type="number" 
+                                    class="fraction-input numerator" 
+                                    data-id="${f.id}"
+                                    data-field="numerator"
+                                    value="${f.numerator}"
+                                    oninput="updateFraction(${f.id}, 'numerator', this.value)"
+                                    placeholder="0"
+                                >
+                                <div class="division-line"></div>
+                                <div class="input-wrapper">
+                                    <span class="dollar-sign">$</span>
+                                    <input 
+                                        type="number" 
+                                        class="fraction-input" 
+                                        data-id="${f.id}"
+                                        data-field="denominator"
+                                        value="${f.denominator}"
+                                        oninput="updateFraction(${f.id}, 'denominator', this.value)"
+                                        placeholder="0"
+                                    >
+                                </div>
+                            </div>
+                            <div class="result" data-id="${f.id}">= ${result.toFixed(4)}</div>
+                            <div class="controls">
+                                <button class="btn btn-plus" onclick="createFractionBlock()">+</button>
+                                <button class="btn btn-minus" onclick="removeFractionBlock(${f.id})">−</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                // Update only results and highlights without re-rendering inputs
+                fractions.forEach(f => {
+                    const result = calculateResult(f.numerator, f.denominator);
+                    const isBest = result === maxResult && maxResult !== 0;
+                    const block = container.querySelector(`.fraction-block[data-id="${f.id}"]`);
+                    
+                    if (block) {
+                        // Update highlight
+                        if (isBest) {
+                            block.classList.add('highlight-best');
+                        } else {
+                            block.classList.remove('highlight-best');
+                        }
+                        
+                        // Update result display
+                        const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
+                        if (resultDiv) {
+                            resultDiv.textContent = `= ${result.toFixed(4)}`;
+                        }
+                    }
+                });
+            }
+        }
+
+        function cleanAll() {
+            // Reset to only 2 fractions with default values
+            fractions = [];
+            idCounter = 0;
             createFractionBlock();
-        });
+            createFractionBlock();
+        }
 
-        document.getElementById('reset-btn').addEventListener('click', () => {
-            document.getElementById('calculator-container').innerHTML = '';
-            createFractionBlock('Item A');
-            createFractionBlock('Item B');
-        });
-
-        // Initialize with 2 default rows
-        createFractionBlock('Item A');
-        createFractionBlock('Item B');
+        // Initialize with two fraction blocks
+        createFractionBlock();
+        createFractionBlock();
     </script>
 </body>
 </html>
