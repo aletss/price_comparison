@@ -1,9 +1,10 @@
 # price_comparison
 HTML file to store in your phone so you can compare prices offline using your browser
 
+🌐 **Accede a la versión online (GitHub Pages):** [https://aletss.github.io/price_comparison/](https://aletss.github.io/price_comparison/)
 
 ## How to use
-1. Download file [price_comparison.html](price_comparison.html)
+1. Download file [price_comparison.html](price_comparison.html) or visit the [online version](https://aletss.github.io/price_comparison/)
 2. Open with your browser
 3. Add in favorites, so you can access immediately
 
