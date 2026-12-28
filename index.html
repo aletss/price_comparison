@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .fraction-block {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .division-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 140px;
+        }
+
+        .dollar-sign {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 20px;
+            font-weight: bold;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .fraction-input {
+            width: 140px;
+            padding: 12px 12px 12px 30px;
+            font-size: 20px;
+            text-align: left;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .fraction-input.numerator {
+            text-align: center;
+            padding: 12px;
+        }
+
+        .fraction-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .division-line {
+            width: 140px;
+            height: 2px;
+            background: #333;
+        }
+
+        .result {
+            font-size: 18px;
+            font-weight: bold;
+            flex-grow: 1;
+            padding-left: 10px;
+        }
+
+        .label-input {
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 160px;
+        }
+
+        .label-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .best-deal {
+            background-color: #d4edda !important;
+            border: 2px solid #28a745;
+        }
+
+        .best-deal .result {
+            color: #155724;
+        }
+
+        .worst-deal {
+            background-color: #f8d7da !important;
+            border: 2px solid #dc3545;
+        }
+
+        .worst-deal .result {
+            color: #721c24;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #add-btn {
+            background-color: #667eea;
+            color: white;
+        }
+
+        #add-btn:hover {
+            background-color: #556cd6;
+        }
+
+        #reset-btn {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        #reset-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            flex: 0;
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
+        @media (max-width: 600px) {
+            .fraction-block {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .label-input, .input-wrapper, .fraction-input, .division-line {
+                width: 100% !important;
+            }
+            .delete-btn {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Price Comparison Calculator</h1>
+        <div id="calculator-container"></div>
+        <div class="button-container">
+            <button id="add-btn">Add Item</button>
+            <button id="reset-btn">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let rowCount = 0;
+
+        function createFractionBlock(defaultLabel = '', defaultNumerator = '', defaultDenominator = '') {
+            rowCount++;
+            const blockId = `block-${rowCount}`;
+            
+            const block = document.createElement('div');
+            block.className = 'fraction-block';
+            block.id = blockId;
+
+            block.innerHTML = `
+                <input type="text" class="label-input" placeholder="Item name" value="${defaultLabel}">
+                <div class="division-container">
+                    <div class="input-wrapper">
+                        <span class="dollar-sign">$</span>
+                        <input type="number" step="any" min="0" class="fraction-input numerator" placeholder="Price" value="${defaultNumerator}">
+                    </div>
+                    <div class="division-line"></div>
+                    <input type="number" step="any" min="0" class="fraction-input denominator" placeholder="Qty / Unit" value="${defaultDenominator}">
+                </div>
+                <div class="result">Enter price & quantity</div>
+                <button class="delete-btn" title="Delete item">&times;</button>
+            `;
+
+            const inputs = block.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+
+            const deleteBtn = block.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', () => {
+                block.remove();
+                calculate();
+            });
+
+            document.getElementById('calculator-container').appendChild(block);
+        }
+
+        function calculate() {
+            const blocks = document.querySelectorAll('.fraction-block');
+            const items = [];
+
+            blocks.forEach(block => {
+                const labelInput = block.querySelector('.label-input');
+                const numeratorInput = block.querySelector('.numerator');
+                const denominatorInput = block.querySelector('.denominator');
+                const resultDiv = block.querySelector('.result');
+
+                block.classList.remove('best-deal', 'worst-deal');
+
+                const price = parseFloat(numeratorInput.value);
+                const qty = parseFloat(denominatorInput.value);
+
+                if (!isNaN(price) && !isNaN(qty) && qty > 0) {
+                    const unitPrice = price / qty;
+                    items.push({
+                        block,
+                        unitPrice,
+                        resultDiv,
+                        hasValidValues: true
+                    });
+                } else {
+                    items.push({
+                        block,
+                        unitPrice: Infinity,
+                        resultDiv,
+                        hasValidValues: false
+                    });
+                    if (isNaN(price) && isNaN(qty)) {
+                        resultDiv.textContent = 'Enter price & quantity';
+                    } else if (isNaN(price)) {
+                        resultDiv.textContent = 'Enter a valid price';
+                    } else if (isNaN(qty) || qty <= 0) {
+                        resultDiv.textContent = 'Enter valid quantity (> 0)';
+                    }
+                }
+            });
+
+            const validItems = items.filter(item => item.hasValidValues);
+
+            validItems.forEach(item => {
+                item.resultDiv.textContent = `$${item.unitPrice.toFixed(4)} per unit`;
+            });
+
+            if (validItems.length >= 2) {
+                validItems.sort((a, b) => a.unitPrice - b.unitPrice);
+
+                const best = validItems[0];
+                const worst = validItems[validItems.length - 1];
+
+                best.block.classList.add('best-deal');
+                best.resultDiv.textContent += ' 🌟 (Best Deal)';
+
+                if (validItems.length > 2 && worst.unitPrice !== best.unitPrice) {
+                    worst.block.classList.add('worst-deal');
+                    worst.resultDiv.textContent += ' ❌ (Highest)';
+                }
+            }
+        }
+
+        document.getElementById('add-btn').addEventListener('click', () => {
+            createFractionBlock();
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            document.getElementById('calculator-container').innerHTML = '';
+            createFractionBlock('Item A');
+            createFractionBlock('Item B');
+        });
+
+        // Initialize with 2 default rows
+        createFractionBlock('Item A');
+        createFractionBlock('Item B');
+    </script>
+</body>
+</html>
