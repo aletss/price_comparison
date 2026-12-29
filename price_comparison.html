@@ -1,10 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Price Comparison</title>
+    <title>Comparador de Precios</title>
     <style>
+        :root {
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-color: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --success-bg: #ECFDF5;
+            --success-border: #10B981;
+            --success-text: #065F46;
+            --danger: #EF4444;
+            --danger-bg: #FEF2F2;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #0F172A;
+                --card-bg: #1E293B;
+                --text-color: #F1F5F9;
+                --text-muted: #94A3B8;
+                --border-color: #334155;
+                --primary: #3B82F6;
+                --primary-hover: #60A5FA;
+                --success-bg: #064E3B;
+                --success-border: #059669;
+                --success-text: #A7F3D0;
+                --danger: #F87171;
+                --danger-bg: #451A03;
+            }
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,32 +46,46 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: var(--bg-color);
+            color: var(--text-color);
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .container {
-            max-width: 800px;
+            width: 100%;
+            max-width: 600px;
             margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
 
         h1 {
             text-align: center;
-            color: #333;
-            margin-bottom: 30px;
+            color: var(--text-color);
+            margin-bottom: 24px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        #fractionsContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
         }
 
         .fraction-block {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 15px;
-            margin-bottom: 15px;
-            padding: 15px;
-            border-radius: 10px;
+            margin-bottom: 0;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             transition: all 0.3s ease;
             position: relative;
         }
@@ -48,7 +94,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .input-wrapper {
@@ -62,9 +108,9 @@
             left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            color: #999;
-            font-size: 20px;
-            font-weight: bold;
+            color: var(--text-muted);
+            font-size: 18px;
+            font-weight: 500;
             pointer-events: none;
             user-select: none;
             z-index: 1;
@@ -72,132 +118,160 @@
 
         .fraction-input {
             width: 140px;
-            padding: 12px 12px 12px 30px;
-            font-size: 20px;
+            padding: 10px 10px 10px 28px;
+            font-size: 18px;
             text-align: left;
-            border: 2px solid #ddd;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
             border-radius: 8px;
-            transition: border-color 0.3s;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        .fraction-input::-webkit-outer-spin-button,
+        .fraction-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
         .fraction-input.numerator {
             text-align: center;
-            padding: 12px;
+            padding: 10px;
         }
 
         .fraction-input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
         }
 
         .division-line {
             width: 140px;
             height: 2px;
-            background: #333;
+            background-color: var(--border-color);
         }
 
         .result-container {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            min-width: 130px;
+            flex-grow: 1;
         }
 
         .result {
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
         }
 
         .sub-result {
             font-size: 12px;
-            color: #666;
-            margin-top: 2px;
-            font-style: italic;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 8px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .actions-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .btn {
-            padding: 10px 20px;
+            padding: 12px 20px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
-            font-weight: bold;
-            transition: all 0.3s;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
-        .btn:hover {
-            transform: scale(1.05);
-        }
-
-        .btn-plus {
-            background: #4CAF50;
-            color: white;
-        }
-
-        .btn-plus:hover {
-            background: #45a049;
-        }
-
-        .btn-minus {
-            background: #f44336;
-            color: white;
-        }
-
-        .btn-minus:hover {
-            background: #da190b;
-        }
-
-        .btn-clean {
-            background: #f44336;
+        .btn-primary {
+            background-color: var(--primary);
             color: white;
             width: 100%;
-            margin-top: 20px;
-            padding: 15px;
-            font-size: 18px;
         }
 
-        .btn-clean:hover {
-            background: #da190b;
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
         }
 
         .highlight-best {
-            background: rgba(76, 175, 80, 0.2);
-            border: 3px solid #4CAF50;
+            background-color: var(--success-bg) !important;
+            border-color: var(--success-border) !important;
         }
 
-        .controls {
-            display: flex;
-            gap: 10px;
+        .highlight-best .result {
+            color: var(--success-text);
+        }
+
+        .highlight-best .sub-result {
+            color: var(--success-text);
+            font-weight: 500;
         }
 
         @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
             .fraction-block {
                 flex-wrap: wrap;
-                justify-content: center;
+                justify-content: space-between;
             }
-            
-            .fraction-input {
-                width: 140px;
-                font-size: 18px;
+            .result-container {
+                width: 100%;
+                order: 3;
+                margin-top: 5px;
             }
-
-            .input-wrapper {
-                width: 140px;
-            }
-
-            .dollar-sign {
-                font-size: 18px;
-                left: 12px;
+            .delete-btn {
+                order: 2;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Price Comparison</h1>
+        <h1>Comparador de Precios</h1>
         <div id="fractionsContainer"></div>
-        <button class="btn btn-clean" onclick="cleanAll()">CLEAN</button>
+        <div class="actions-bar">
+            <button class="btn btn-primary" onclick="createFractionBlock()">+ Agregar opción</button>
+            <button class="btn btn-secondary" onclick="cleanAll()">Limpiar todo</button>
+        </div>
     </div>
 
     <script>
@@ -206,7 +280,7 @@
 
         function createFractionBlock() {
             const id = idCounter++;
-            fractions.push({ id, numerator: 0, denominator: 1 });
+            fractions.push({ id, numerator: '', denominator: '' });
             renderFractions();
         }
 
@@ -220,45 +294,44 @@
         function updateFraction(id, field, value) {
             const fraction = fractions.find(f => f.id === id);
             if (fraction) {
-                fraction[field] = parseFloat(value) || 0;
-                if (field === 'denominator' && fraction.denominator === 0) {
-                    fraction.denominator = 1;
-                }
+                fraction[field] = value;
                 renderFractions();
             }
         }
 
         function calculateResult(numerator, denominator) {
-            if (denominator === 0) return 0;
-            return numerator / denominator;
+            const num = parseFloat(numerator);
+            const den = parseFloat(denominator);
+            if (isNaN(num) || isNaN(den) || den === 0) return 0;
+            return den / num; // Mayor valor = más cantidad por moneda (mejor opción)
         }
 
         function renderFractions() {
             const container = document.getElementById('fractionsContainer');
             
-            // Calculate results
             const results = fractions.map(f => ({
                 id: f.id,
                 value: calculateResult(f.numerator, f.denominator)
             }));
             
             const validResults = results.filter(r => r.value > 0);
-            const minResult = validResults.length > 0 ? Math.min(...validResults.map(r => r.value)) : 0;
+            const maxResult = validResults.length > 0 ? Math.max(...validResults.map(r => r.value)) : 0;
             
-            // Check if container is empty or needs full render
             if (container.children.length !== fractions.length) {
                 container.innerHTML = fractions.map(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === minResult && minResult !== 0;
+                    const isBest = result === maxResult && maxResult > 0;
                     
                     let diffText = '';
-                    if (result > 0 && minResult > 0) {
+                    if (result > 0 && maxResult > 0) {
                         if (isBest) {
-                            diffText = 'Best value';
+                            diffText = 'Mejor valor';
                         } else {
-                            const percentMore = ((result - minResult) / minResult) * 100;
-                            diffText = `+${percentMore.toFixed(1)}% more expensive`;
+                            const percentLess = ((maxResult - result) / maxResult) * 100;
+                            diffText = `-${percentLess.toFixed(1)}% rendimiento`;
                         }
+                    } else {
+                        diffText = 'Ingrese cantidad y precio';
                     }
 
                     return `
@@ -266,70 +339,69 @@
                             <div class="division-container">
                                 <input 
                                     type="number" 
+                                    inputmode="decimal"
                                     class="fraction-input numerator" 
                                     data-id="${f.id}"
                                     data-field="numerator"
                                     value="${f.numerator}"
                                     oninput="updateFraction(${f.id}, 'numerator', this.value)"
-                                    placeholder="0"
+                                    placeholder="Cantidad"
                                 >
                                 <div class="division-line"></div>
                                 <div class="input-wrapper">
                                     <span class="dollar-sign">$</span>
                                     <input 
                                         type="number" 
+                                        inputmode="decimal"
                                         class="fraction-input" 
                                         data-id="${f.id}"
                                         data-field="denominator"
                                         value="${f.denominator}"
                                         oninput="updateFraction(${f.id}, 'denominator', this.value)"
-                                        placeholder="0"
+                                        placeholder="Precio"
                                     >
                                 </div>
                             </div>
                             <div class="result-container">
-                                <div class="result" data-id="${f.id}">= ${result.toFixed(4)}</div>
+                                <div class="result" data-id="${f.id}">${result > 0 ? `= ${result.toFixed(2)} /$` : '= 0.00'}</div>
                                 <div class="sub-result" data-sub-id="${f.id}">${diffText}</div>
                             </div>
-                            <div class="controls">
-                                <button class="btn btn-plus" onclick="createFractionBlock()">+</button>
-                                <button class="btn btn-minus" onclick="removeFractionBlock(${f.id})">−</button>
-                            </div>
+                            ${fractions.length > 1 ? `
+                                <button class="delete-btn" onclick="removeFractionBlock(${f.id})" title="Eliminar opción">🗑️</button>
+                            ` : '<div style="width: 34px;"></div>'}
                         </div>
                     `;
                 }).join('');
             } else {
-                // Update only results and highlights without re-rendering inputs
                 fractions.forEach(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === minResult && minResult !== 0;
+                    const isBest = result === maxResult && maxResult > 0;
                     const block = container.querySelector(`.fraction-block[data-id="${f.id}"]`);
                     
                     let diffText = '';
-                    if (result > 0 && minResult > 0) {
+                    if (result > 0 && maxResult > 0) {
                         if (isBest) {
-                            diffText = 'Best value';
+                            diffText = 'Mejor valor';
                         } else {
-                            const percentMore = ((result - minResult) / minResult) * 100;
-                            diffText = `+${percentMore.toFixed(1)}% more expensive`;
+                            const percentLess = ((maxResult - result) / maxResult) * 100;
+                            diffText = `-${percentLess.toFixed(1)}% rendimiento`;
                         }
+                    } else {
+                        diffText = 'Ingrese cantidad y precio';
                     }
 
                     if (block) {
-                        // Update highlight
                         if (isBest) {
                             block.classList.add('highlight-best');
                         } else {
                             block.classList.remove('highlight-best');
                         }
                         
-                        // Update result display
-                        const resultDiv = block.resultDiv || block.querySelector(`.result[data-id="${f.id}"]`);
+                        const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
-                            resultDiv.textContent = `= ${result.toFixed(4)}`;
+                            resultDiv.textContent = result > 0 ? `= ${result.toFixed(2)} /$` : '= 0.00';
                         }
 
-                        // Update sub-result display
                         const subResultDiv = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
                         if (subResultDiv) {
                             subResultDiv.textContent = diffText;
@@ -340,14 +412,12 @@
         }
 
         function cleanAll() {
-            // Reset to only 2 fractions with default values
             fractions = [];
             idCounter = 0;
             createFractionBlock();
             createFractionBlock();
         }
 
-        // Initialize with two fraction blocks
         createFractionBlock();
         createFractionBlock();
     </script>
