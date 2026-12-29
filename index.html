@@ -303,7 +303,7 @@
             const num = parseFloat(numerator);
             const den = parseFloat(denominator);
             if (isNaN(num) || isNaN(den) || den === 0) return 0;
-            return den / num; // Mayor valor = más cantidad por moneda (mejor opción)
+            return num / den; // Precio / Cantidad = Costo por unidad (ej. $30 / 20 = 1.5 por unidad, o cantidad / precio = 0.6666 unidades por dólar)
         }
 
         function renderFractions() {
@@ -315,20 +315,21 @@
             }));
             
             const validResults = results.filter(r => r.value > 0);
-            const maxResult = validResults.length > 0 ? Math.max(...validResults.map(r => r.value)) : 0;
+            // El mejor precio es el menor costo por unidad
+            const minResult = validResults.length > 0 ? Math.min(...validResults.map(r => r.value)) : 0;
             
             if (container.children.length !== fractions.length) {
                 container.innerHTML = fractions.map(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === maxResult && maxResult > 0;
+                    const isBest = result === minResult && minResult > 0;
                     
                     let diffText = '';
-                    if (result > 0 && maxResult > 0) {
+                    if (result > 0 && minResult > 0) {
                         if (isBest) {
                             diffText = 'Mejor valor';
                         } else {
-                            const percentLess = ((maxResult - result) / maxResult) * 100;
-                            diffText = `-${percentLess.toFixed(1)}% rendimiento`;
+                            const percentMore = ((result - minResult) / minResult) * 100;
+                            diffText = `+${percentMore.toFixed(1)}% más caro`;
                         }
                     } else {
                         diffText = 'Ingrese cantidad y precio';
@@ -363,7 +364,7 @@
                                 </div>
                             </div>
                             <div class="result-container">
-                                <div class="result" data-id="${f.id}">${result > 0 ? `= ${result.toFixed(2)} /$` : '= 0.00'}</div>
+                                <div class="result" data-id="${f.id}">${result > 0 ? `= $${result.toFixed(4)} c/u` : '= $0.00'}</div>
                                 <div class="sub-result" data-sub-id="${f.id}">${diffText}</div>
                             </div>
                             ${fractions.length > 1 ? `
@@ -375,16 +376,16 @@
             } else {
                 fractions.forEach(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === maxResult && maxResult > 0;
+                    const isBest = result === minResult && minResult > 0;
                     const block = container.querySelector(`.fraction-block[data-id="${f.id}"]`);
                     
                     let diffText = '';
-                    if (result > 0 && maxResult > 0) {
+                    if (result > 0 && minResult > 0) {
                         if (isBest) {
                             diffText = 'Mejor valor';
                         } else {
-                            const percentLess = ((maxResult - result) / maxResult) * 100;
-                            diffText = `-${percentLess.toFixed(1)}% rendimiento`;
+                            const percentMore = ((result - minResult) / minResult) * 100;
+                            diffText = `+${percentMore.toFixed(1)}% más caro`;
                         }
                     } else {
                         diffText = 'Ingrese cantidad y precio';
@@ -399,7 +400,7 @@
                         
                         const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
-                            resultDiv.textContent = result > 0 ? `= ${result.toFixed(2)} /$` : '= 0.00';
+                            resultDiv.textContent = result > 0 ? `= $${result.toFixed(4)} c/u` : '= $0.00';
                         }
 
                         const subResultDiv = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
