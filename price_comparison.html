@@ -60,7 +60,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            padding: 20px;
+            padding: 16px 12px;
             background-color: var(--bg-color);
             color: var(--text-color);
             min-height: 100vh;
@@ -72,20 +72,21 @@
 
         .container {
             width: 100%;
-            max-width: 600px;
+            max-width: 480px;
             margin: 0 auto;
+            box-sizing: border-box;
         }
 
         .header-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         h1 {
             color: var(--text-color);
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 600;
         }
 
@@ -112,7 +113,7 @@
         #fractionsContainer {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             margin-bottom: 20px;
         }
 
@@ -120,36 +121,50 @@
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            position: relative;
             padding: 16px;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             transition: all 0.3s ease;
-            position: relative;
         }
 
-        .division-container {
+        .inputs-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding-right: 36px;
+            width: 100%;
+        }
+
+        .input-group {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 6px;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
         }
 
         .input-wrapper {
             position: relative;
-            display: inline-block;
-            width: 140px;
+            display: block;
+            width: 100%;
         }
 
         .dollar-sign {
             position: absolute;
-            left: 12px;
+            left: 10px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 500;
             pointer-events: none;
             user-select: none;
@@ -157,16 +172,22 @@
         }
 
         .fraction-input {
-            width: 140px;
-            padding: 10px 10px 10px 28px;
-            font-size: 18px;
+            width: 100%;
+            padding: 10px 10px 10px 24px;
+            font-size: 16px;
             text-align: left;
             border: 1px solid var(--border-color);
             background-color: var(--card-bg);
             color: var(--text-color);
             border-radius: 8px;
             transition: border-color 0.2s;
+            box-sizing: border-box;
             -moz-appearance: textfield;
+        }
+
+        .fraction-input.numerator {
+            padding-left: 10px;
+            text-align: left;
         }
 
         .fraction-input::-webkit-outer-spin-button,
@@ -175,32 +196,23 @@
             margin: 0;
         }
 
-        .fraction-input.numerator {
-            text-align: center;
-            padding: 10px;
-        }
-
         .fraction-input:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
         }
 
-        .division-line {
-            width: 140px;
-            height: 2px;
-            background-color: var(--border-color);
-        }
-
-        .result-container {
+        .card-footer {
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            flex-grow: 1;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            width: 100%;
         }
 
         .result {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             color: var(--text-color);
         }
@@ -208,14 +220,23 @@
         .sub-result {
             font-size: 12px;
             color: var(--text-muted);
-            margin-top: 3px;
+            font-weight: 500;
+            text-align: right;
+            max-width: 55%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
             background: none;
             border: none;
             cursor: pointer;
-            padding: 8px;
             border-radius: 6px;
             color: var(--text-muted);
             display: flex;
@@ -225,8 +246,8 @@
         }
 
         .delete-btn svg {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             stroke: currentColor;
             fill: none;
             stroke-width: 2;
@@ -243,7 +264,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         .btn {
@@ -294,25 +315,6 @@
 
         .highlight-best .sub-result {
             color: var(--success-text);
-            font-weight: 500;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
-            .fraction-block {
-                flex-wrap: wrap;
-                justify-content: space-between;
-            }
-            .result-container {
-                width: 100%;
-                order: 3;
-                margin-top: 5px;
-            }
-            .delete-btn {
-                order: 2;
-            }
         }
     </style>
 </head>
@@ -335,7 +337,6 @@
         let fractions = [];
         let idCounter = 0;
 
-        // Theme management
         function initTheme() {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
@@ -432,47 +433,52 @@
                         } else {
                             const percentLessProduct = ((maxResult - result) / maxResult) * 100;
                             const percentMore = ((maxResult / result) - 1) * 100;
-                            diffText = `-${percentLessProduct.toFixed(1)}% menos producto y +${percentMore.toFixed(1)}% más caro`;
+                            diffText = `-${percentLessProduct.toFixed(0)}% prod / +${percentMore.toFixed(0)}% caro`;
                         }
                     } else {
-                        diffText = 'Ingrese cantidad y precio';
+                        diffText = 'Ingrese datos';
                     }
 
                     return `
                         <div class="fraction-block ${isBest ? 'highlight-best' : ''}" data-id="${f.id}">
-                            <div class="division-container">
-                                <input 
-                                    type="number" 
-                                    inputmode="decimal"
-                                    class="fraction-input numerator" 
-                                    data-id="${f.id}"
-                                    data-field="numerator"
-                                    value="${f.numerator}"
-                                    oninput="updateFraction(${f.id}, 'numerator', this.value)"
-                                    placeholder="Cantidad"
-                                >
-                                <div class="division-line"></div>
-                                <div class="input-wrapper">
-                                    <span class="dollar-sign">$</span>
+                            ${fractions.length > 1 ? `
+                                <button class="delete-btn" onclick="removeFractionBlock(${f.id})" title="Eliminar opción">${trashIconSvg}</button>
+                            ` : ''}
+                            <div class="inputs-row">
+                                <div class="input-group">
+                                    <span class="input-label">Cantidad</span>
                                     <input 
                                         type="number" 
                                         inputmode="decimal"
-                                        class="fraction-input" 
+                                        class="fraction-input numerator" 
                                         data-id="${f.id}"
-                                        data-field="denominator"
-                                        value="${f.denominator}"
-                                        oninput="updateFraction(${f.id}, 'denominator', this.value)"
-                                        placeholder="Precio"
+                                        data-field="numerator"
+                                        value="${f.numerator}"
+                                        oninput="updateFraction(${f.id}, 'numerator', this.value)"
+                                        placeholder="Ej. 500"
                                     >
                                 </div>
+                                <div class="input-group">
+                                    <span class="input-label">Precio ($)</span>
+                                    <div class="input-wrapper">
+                                        <span class="dollar-sign">$</span>
+                                        <input 
+                                            type="number" 
+                                            inputmode="decimal"
+                                            class="fraction-input" 
+                                            data-id="${f.id}"
+                                            data-field="denominator"
+                                            value="${f.denominator}"
+                                            oninput="updateFraction(${f.id}, 'denominator', this.value)"
+                                            placeholder="Ej. 45"
+                                        >
+                                    </div>
+                                </div>
                             </div>
-                            <div class="result-container">
-                                <div class="result" data-id="${f.id}">${result > 0 ? `= ${result.toFixed(4)} unidades/$` : '= 0.00'}</div>
-                                <div class="sub-result" data-sub-id="${f.id}">${diffText}</div>
+                            <div class="card-footer">
+                                <div class="result" data-id="${f.id}">${result > 0 ? `${result.toFixed(4)} u/$` : '0.00 u/$'}</div>
+                                <div class="sub-result" data-sub-id="${f.id}" title="${diffText}">${diffText}</div>
                             </div>
-                            ${fractions.length > 1 ? `
-                                <button class="delete-btn" onclick="removeFractionBlock(${f.id})" title="Eliminar opción">${trashIconSvg}</button>
-                            ` : '<div style="width: 36px;"></div>'}
                         </div>
                     `;
                 }).join('');
@@ -489,10 +495,10 @@
                         } else {
                             const percentLessProduct = ((maxResult - result) / maxResult) * 100;
                             const percentMore = ((maxResult / result) - 1) * 100;
-                            diffText = `-${percentLessProduct.toFixed(1)}% menos producto y +${percentMore.toFixed(1)}% más caro`;
+                            diffText = `-${percentLessProduct.toFixed(0)}% prod / +${percentMore.toFixed(0)}% caro`;
                         }
                     } else {
-                        diffText = 'Ingrese cantidad y precio';
+                        diffText = 'Ingrese datos';
                     }
 
                     if (block) {
@@ -504,12 +510,13 @@
                         
                         const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
-                            resultDiv.textContent = result > 0 ? `= ${result.toFixed(4)} unidades/$` : '= 0.00';
+                            resultDiv.textContent = result > 0 ? `${result.toFixed(4)} u/$` : '0.00 u/$';
                         }
 
                         const subResultDescr = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
                         if (subResultDescr) {
                             subResultDescr.textContent = diffText;
+                            subResultDescr.setAttribute('title', diffText);
                         }
                     }
                 });
