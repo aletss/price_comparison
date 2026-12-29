@@ -96,12 +96,24 @@
             background: #333;
         }
 
+        .result-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 130px;
+        }
+
         .result {
             font-size: 18px;
             font-weight: bold;
             color: #333;
-            min-width: 100px;
-            text-align: center;
+        }
+
+        .sub-result {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+            font-style: italic;
         }
 
         .btn {
@@ -224,20 +236,31 @@
         function renderFractions() {
             const container = document.getElementById('fractionsContainer');
             
-            // Calculate results and find the maximum
+            // Calculate results
             const results = fractions.map(f => ({
                 id: f.id,
                 value: calculateResult(f.numerator, f.denominator)
             }));
             
-            const maxResult = Math.max(...results.map(r => r.value));
+            const validResults = results.filter(r => r.value > 0);
+            const minResult = validResults.length > 0 ? Math.min(...validResults.map(r => r.value)) : 0;
             
             // Check if container is empty or needs full render
             if (container.children.length !== fractions.length) {
                 container.innerHTML = fractions.map(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === maxResult && maxResult !== 0;
+                    const isBest = result === minResult && minResult !== 0;
                     
+                    let diffText = '';
+                    if (result > 0 && minResult > 0) {
+                        if (isBest) {
+                            diffText = 'Best value';
+                        } else {
+                            const percentMore = ((result - minResult) / minResult) * 100;
+                            diffText = `+${percentMore.toFixed(1)}% more expensive`;
+                        }
+                    }
+
                     return `
                         <div class="fraction-block ${isBest ? 'highlight-best' : ''}" data-id="${f.id}">
                             <div class="division-container">
@@ -264,7 +287,10 @@
                                     >
                                 </div>
                             </div>
-                            <div class="result" data-id="${f.id}">= ${result.toFixed(4)}</div>
+                            <div class="result-container">
+                                <div class="result" data-id="${f.id}">= ${result.toFixed(4)}</div>
+                                <div class="sub-result" data-sub-id="${f.id}">${diffText}</div>
+                            </div>
                             <div class="controls">
                                 <button class="btn btn-plus" onclick="createFractionBlock()">+</button>
                                 <button class="btn btn-minus" onclick="removeFractionBlock(${f.id})">−</button>
@@ -276,9 +302,19 @@
                 // Update only results and highlights without re-rendering inputs
                 fractions.forEach(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === maxResult && maxResult !== 0;
+                    const isBest = result === minResult && minResult !== 0;
                     const block = container.querySelector(`.fraction-block[data-id="${f.id}"]`);
                     
+                    let diffText = '';
+                    if (result > 0 && minResult > 0) {
+                        if (isBest) {
+                            diffText = 'Best value';
+                        } else {
+                            const percentMore = ((result - minResult) / minResult) * 100;
+                            diffText = `+${percentMore.toFixed(1)}% more expensive`;
+                        }
+                    }
+
                     if (block) {
                         // Update highlight
                         if (isBest) {
@@ -291,6 +327,12 @@
                         const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
                             resultDiv.textContent = `= ${result.toFixed(4)}`;
+                        }
+
+                        // Update sub-result display
+                        const subResultDiv = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
+                        if (subResultDiv) {
+                            subResultDiv.textContent = diffText;
                         }
                     }
                 });
