@@ -303,7 +303,7 @@
             const num = parseFloat(numerator);
             const den = parseFloat(denominator);
             if (isNaN(num) || isNaN(den) || den === 0) return 0;
-            return num / den; // Precio / Cantidad = Costo por unidad (ej. $30 / 20 = 1.5 por unidad, o cantidad / precio = 0.6666 unidades por dólar)
+            return num / den; // Cantidad / Precio = Unidades por cada peso/dólar (ej. 40 / $20 = 2 unidades por peso)
         }
 
         function renderFractions() {
@@ -315,21 +315,23 @@
             }));
             
             const validResults = results.filter(r => r.value > 0);
-            // El mejor precio es el menor costo por unidad
-            const minResult = validResults.length > 0 ? Math.min(...validResults.map(r => r.value)) : 0;
+            // El mejor valor es el mayor rendimiento (más producto por peso)
+            const maxResult = validResults.length > 0 ? Math.max(...validResults.map(r => r.value)) : 0;
             
             if (container.children.length !== fractions.length) {
                 container.innerHTML = fractions.map(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === minResult && minResult > 0;
+                    const isBest = result === maxResult && maxResult > 0;
                     
                     let diffText = '';
-                    if (result > 0 && minResult > 0) {
+                    if (result > 0 && maxResult > 0) {
                         if (isBest) {
                             diffText = 'Mejor valor';
                         } else {
-                            const percentMore = ((result - minResult) / minResult) * 100;
-                            diffText = `+${percentMore.toFixed(1)}% más caro`;
+                            const percentLessProduct = ((maxResult - result) / maxResult) * 100;
+                            const percentMoreExpensive = ((maxResult - result) / result) * 100; // O respecto al actual: ((maxResult / result) - 1) * 100
+                            const percentMore = ((maxResult / result) - 1) * 100;
+                            diffText = `-${percentLessProduct.toFixed(1)}% menos producto y +${percentMore.toFixed(1)}% más caro`;
                         }
                     } else {
                         diffText = 'Ingrese cantidad y precio';
@@ -364,7 +366,7 @@
                                 </div>
                             </div>
                             <div class="result-container">
-                                <div class="result" data-id="${f.id}">${result > 0 ? `= $${result.toFixed(4)} c/u` : '= $0.00'}</div>
+                                <div class="result" data-id="${f.id}">${result > 0 ? `= ${result.toFixed(4)} p/s` : '= 0.00'}</div>
                                 <div class="sub-result" data-sub-id="${f.id}">${diffText}</div>
                             </div>
                             ${fractions.length > 1 ? `
@@ -376,16 +378,17 @@
             } else {
                 fractions.forEach(f => {
                     const result = calculateResult(f.numerator, f.denominator);
-                    const isBest = result === minResult && minResult > 0;
+                    const isBest = result === maxResult && maxResult > 0;
                     const block = container.querySelector(`.fraction-block[data-id="${f.id}"]`);
                     
                     let diffText = '';
-                    if (result > 0 && minResult > 0) {
+                    if (result > 0 && maxResult > 0) {
                         if (isBest) {
                             diffText = 'Mejor valor';
                         } else {
-                            const percentMore = ((result - minResult) / minResult) * 100;
-                            diffText = `+${percentMore.toFixed(1)}% más caro`;
+                            const percentLessProduct = ((maxResult - result) / maxResult) * 100;
+                            const percentMore = ((maxResult / result) - 1) * 100;
+                            diffText = `-${percentLessProduct.toFixed(1)}% menos producto y +${percentMore.toFixed(1)}% más caro`;
                         }
                     } else {
                         diffText = 'Ingrese cantidad y precio';
@@ -400,12 +403,12 @@
                         
                         const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
-                            resultDiv.textContent = result > 0 ? `= $${result.toFixed(4)} c/u` : '= $0.00';
+                            resultDiv.textContent = result > 0 ? `= ${result.toFixed(4)} p/s` : '= 0.00';
                         }
 
-                        const subResultDiv = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
-                        if (subResultDiv) {
-                            subResultDiv.textContent = diffText;
+                        const subResultDescr = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
+                        if (subResultDescr) {
+                            subResultDescr.textContent = diffText;
                         }
                     }
                 });
