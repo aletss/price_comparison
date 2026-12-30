@@ -476,7 +476,7 @@
                                 </div>
                             </div>
                             <div class="card-footer">
-                                <div class="result" data-id="${f.id}">${result > 0 ? `${result.toFixed(4)} u/$` : '0.00 u/$'}</div>
+                                <div class="result" data-id="${f.id}">${result > 0 ? `${result.toFixed(4)} unidades por $1` : '0.00 unidades por $1'}</div>
                                 <div class="sub-result" data-sub-id="${f.id}" title="${diffText}">${diffText}</div>
                             </div>
                         </div>
@@ -510,7 +510,7 @@
                         
                         const resultDiv = block.querySelector(`.result[data-id="${f.id}"]`);
                         if (resultDiv) {
-                            resultDiv.textContent = result > 0 ? `${result.toFixed(4)} u/$` : '0.00 u/$';
+                            resultDiv.textContent = result > 0 ? `${result.toFixed(4)} unidades por $1` : '0.00 unidades por $1';
                         }
 
                         const subResultDescr = block.querySelector(`.sub-result[data-sub-id="${f.id}"]`);
